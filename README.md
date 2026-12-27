@@ -23,8 +23,8 @@ DroidPy has two product flavors:
 
 | Channel | Application ID | Version name | Bridge port | Status |
 |---|---|---|---:|---|
-| Stable | `org.droidpy.next` | `2.0.0` | `8765` | Not released |
-| Beta | `org.droidpy.next.beta` | `2.0.0-Beta` | `8767` | Active testing |
+| Stable | `org.droidpy.next` | `2.0.0` | Not released |
+| Beta | `org.droidpy.next.beta` | `2.0.0-Beta` | Active testing |
 
 GitHub Actions builds the signed Beta APK from pushes to `main`. The APK is ARM64-only. Release builds enable R8 minification and resource shrinking. Signing is configured through the repository's CI signing environment; signing secrets must never be committed.
 
@@ -80,4 +80,4 @@ The native C++/Rust project tree is intentionally separate from the Python works
 
 ## Legacy project
 
-The original `sumengjin/DroidPy` repository is reference material only. DroidPy 2.0 is the active native rewrite; do not copy its old WebView UI, build scripts, or workflows into this repository without deliberate review.
+The original `EstelleAlden/DroidPy` repository is reference material only. DroidPy 2.0 is the active native rewrite; do not copy its old WebView UI, build scripts, or workflows into this repository without deliberate review.
