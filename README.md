@@ -21,7 +21,7 @@ The Android workflow validates Stable/Beta regression suites, Termux ARM64 boots
 
 DroidPy has two product flavors:
 
-| Channel | Application ID | Version name | Bridge port | Status |
+| Channel | Application ID | Version name | Status |
 |---|---|---|---:|---|
 | Stable | `org.droidpy.next` | `2.0.0` | Not released |
 | Beta | `org.droidpy.next.beta` | `2.0.0-Beta` | Active testing |
