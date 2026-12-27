@@ -4,9 +4,8 @@ A native Android Python development environment built with Kotlin, Jetpack Compo
 
 ## Project identity
 
-- **Application:** DroidPy
+- **Application:** DroidPy 2.0
 - **Repository:** `EstelleAlden/DroidPy`
-- (https://github.com/EstelleAlden/DroidPy).
 - **Default branch:** `main`
 - **Latest CI-verified Beta build:** [check the newest successful GitHub Actions run and Artifact](https://github.com/EstelleAlden/DroidPy/actions).
 - **Status:** active development; Beta only, no Stable release published
@@ -21,10 +20,10 @@ The Android workflow validates Stable/Beta regression suites, Termux ARM64 boots
 
 DroidPy has two product flavors:
 
-| Channel | Application ID | Version name | Status |
+| Channel | Application ID | Version name | Bridge port | Status |
 |---|---|---|---:|---|
-| Stable | `org.droidpy.next` | `2.0.0` | Not released |
-| Beta | `org.droidpy.next.beta` | `2.0.0-Beta` | Active testing |
+| Stable | `org.droidpy.next` | `2.0.0` | `8765` | Not released |
+| Beta | `org.droidpy.next.beta` | `2.0.0-Beta` | `8767` | Active testing |
 
 GitHub Actions builds the signed Beta APK from pushes to `main`. The APK is ARM64-only. Release builds enable R8 minification and resource shrinking. Signing is configured through the repository's CI signing environment; signing secrets must never be committed.
 
@@ -73,8 +72,11 @@ The native C++/Rust project tree is intentionally separate from the Python works
 
 ## Licensing
 
-- DroidPy original project code: **GPL-3.0-only** (see [LICENSE](LICENSE)).
+- DroidPy 2.0 original project code: **GPL-3.0-only** (see [LICENSE](LICENSE)).
 - Third-party components keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 - The Termux ARM64 bootstrap is an aggregate of 83 separately licensed packages, not one GPL-3.0-only work. Its upstream license files are retained inside the archive.
 - The vendored TerminalView and embedded Frostwork components retain their Apache-2.0 licenses.
 
+## Legacy project
+
+The original `sumengjin/DroidPy` repository is reference material only. DroidPy 2.0 is the active native rewrite; do not copy its old WebView UI, build scripts, or workflows into this repository without deliberate review.
