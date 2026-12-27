@@ -4,10 +4,10 @@ A native Android Python development environment built with Kotlin, Jetpack Compo
 
 ## Project identity
 
-- **Application:** DroidPy 2.0
-- **Repository:** `sumengjin/DroidPy-2.0`
+- **Application:** DroidPy
+- **Repository:** `EstelleAlden/DroidPy`
 - **Default branch:** `main`
-- **Latest CI-verified Beta build:** [check the newest successful GitHub Actions run and Artifact](https://github.com/sumengjin/DroidPy-2.0/actions).
+- **Latest CI-verified Beta build:** [check the newest successful GitHub Actions run and Artifact](https://github.com/EstelleAlden/DroidPy/actions).
 - **Status:** active development; Beta only, no Stable release published
 - **Android:** minimum API 29 (Android 10+); ARM64 (`arm64-v8a`) package
 - **UI:** Kotlin + Jetpack Compose + Material 3
