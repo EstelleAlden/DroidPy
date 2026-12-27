@@ -20,10 +20,10 @@ The Android workflow validates Stable/Beta regression suites, Termux ARM64 boots
 
 DroidPy has two product flavors:
 
-| Channel | Application ID | Version name | Bridge port | Status |
-|---|---|---|---:|---|
-| Stable | `org.droidpy.next` | `2.0.0` | `8765` | Not released |
-| Beta | `org.droidpy.next.beta` | `2.0.0-Beta` | `8767` | Active testing |
+| Channel | Application ID | Version name | Status |
+|---|---|---|---|
+| Stable | `org.droidpy.next` | `2.0.0` | Not released |
+| Beta | `org.droidpy.next.beta` | `2.0.0-Beta` | Active testing |
 
 GitHub Actions builds the signed Beta APK from pushes to `main`. The APK is ARM64-only. Release builds enable R8 minification and resource shrinking. Signing is configured through the repository's CI signing environment; signing secrets must never be committed.
 
@@ -34,7 +34,7 @@ GitHub Actions builds the signed Beta APK from pushes to `main`. The APK is ARM6
 - Native Android application shell and Compose-based UI foundation.
 - Embedded Termux-compatible prefix, shell/PTY bridge, and package-management integration.
 - Python 3.14.10 in the current Termux environment, with health probing and package-management integration.
-- Stable and Beta product flavors with separate application IDs and loopback bridge ports.
+- Stable and Beta product flavors with separate application IDs.
 - Python package catalog and compatibility policy, documented in [Package compatibility](docs/PACKAGE_COMPATIBILITY.md).
 - Separate native-code project storage and starter templates for C++20/CMake and Rust/Cargo, including path-safety checks and repository tests.
 - On-demand Termux toolchain catalog entries for native development (compiler/build tools are not bundled into the APK).
