@@ -78,6 +78,3 @@ The native C++/Rust project tree is intentionally separate from the Python works
 - The Termux ARM64 bootstrap is an aggregate of 83 separately licensed packages, not one GPL-3.0-only work. Its upstream license files are retained inside the archive.
 - The vendored TerminalView and embedded Frostwork components retain their Apache-2.0 licenses.
 
-## Legacy project
-
-DroidPy 2.0 is the active native rewrite
