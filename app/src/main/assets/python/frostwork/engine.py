@@ -1,8 +1,11 @@
 """Selector backends for Frostwork.
 
 The default browser backend is pure Python (html5lib/cssselect2/elementpath).
-An optional lxml backend is enabled when the Android Termux lxml package is
-installed; it is never a required dependency of the default package.
+When those packages are missing, a strict zero-dependency subset in ``_fallback``
+takes over: it raises ``UnsupportedSelector`` for anything it cannot handle
+exactly instead of returning approximate results. ``backends()`` reports which
+implementation is active. An optional lxml backend is enabled when the Android
+Termux lxml package is installed; it is never a required dependency.
 """
 from __future__ import annotations
 
@@ -35,7 +38,11 @@ def parse_document(source: str, parser="browser"):
             raise ValueError(f"unable to parse HTML with lxml: {exc}") from exc
     if parser != "browser":
         raise ValueError("parser must be 'browser' or 'lxml'")
-    import html5lib
+    try:
+        import html5lib
+    except ImportError:
+        from ._fallback import parse_html
+        return parse_html(source)
 
     tree = html5lib.parse(
         source,
@@ -43,6 +50,32 @@ def parse_document(source: str, parser="browser"):
         namespaceHTMLElements=False,
     )
     return tree.getroot() if hasattr(tree, "getroot") else tree
+
+
+def _evaluate_xpath(root, path):
+    try:
+        import elementpath
+        from elementpath import XPath2Parser
+    except ImportError:
+        from ._fallback import xpath_select
+        return xpath_select(root, path)
+    return elementpath.select(root, path, parser=XPath2Parser)
+
+
+def backends():
+    """Report which implementation serves each stage ('library' or 'fallback')."""
+    def has(name):
+        try:
+            __import__(name)
+        except ImportError:
+            return False
+        return True
+
+    return {
+        "html": "library" if has("html5lib") else "fallback",
+        "css": "library" if has("cssselect2") else "fallback",
+        "xpath": "library" if has("elementpath") else "fallback",
+    }
 
 
 def _split_extension(selector: str):
@@ -74,8 +107,12 @@ def _css_elements(root, selector: str, parser="browser"):
         except Exception as exc:
             raise UnsupportedSelector(str(exc)) from exc
 
-    from cssselect2 import ElementWrapper, compile_selector_list
-    from cssselect2.parser import SelectorError
+    try:
+        from cssselect2 import ElementWrapper, compile_selector_list
+        from cssselect2.parser import SelectorError
+    except ImportError:
+        from ._fallback import css_select
+        return css_select(root, selector)
 
     try:
         compiled = compile_selector_list(selector)
@@ -148,11 +185,8 @@ def _xpath_values(root, selector: str, parser="browser"):
             for value in results if value is not None
         ]
 
-    import elementpath
-    from elementpath import XPath2Parser
-
     def evaluate(path):
-        return elementpath.select(root, path, parser=XPath2Parser)
+        return _evaluate_xpath(root, path)
 
     def document_order(nodes):
         positions = {id(node): index for index, node in enumerate(root.iter())}
@@ -236,11 +270,16 @@ def validate_selector(selector, syntax=None, parser="browser"):
             except Exception as exc:
                 raise UnsupportedSelector(str(exc)) from exc
         else:
-            from elementpath import XPath2Parser
             try:
-                XPath2Parser().parse(value)
-            except Exception as exc:
-                raise UnsupportedSelector(str(exc)) from exc
+                from elementpath import XPath2Parser
+            except ImportError:
+                from ._fallback import parse_xpath
+                parse_xpath(value)  # strict subset: raises UnsupportedSelector
+            else:
+                try:
+                    XPath2Parser().parse(value)
+                except Exception as exc:
+                    raise UnsupportedSelector(str(exc)) from exc
     return value, mode
 
 
@@ -277,11 +316,8 @@ def select_nodes(root, selector, syntax=None, parser="browser"):
         except Exception as exc:
             raise UnsupportedSelector(str(exc)) from exc
         return [result for result in results if _is_element(result)]
-    import elementpath
-    from elementpath import XPath2Parser
-
     try:
-        results = elementpath.select(root, value, parser=XPath2Parser)
+        results = _evaluate_xpath(root, value)
     except Exception as exc:
         raise UnsupportedSelector(str(exc)) from exc
     return [result for result in results if _is_element(result)]
