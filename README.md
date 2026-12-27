@@ -6,7 +6,7 @@ A native Android Python development environment built with Kotlin, Jetpack Compo
 
 - **Application:** DroidPy
 - **Repository:** `EstelleAlden/DroidPy`
-- (https://github.com/EstelleAlden/DroidPy/actions).
+- (https://github.com/EstelleAlden/DroidPy).
 - **Default branch:** `main`
 - **Latest CI-verified Beta build:** [check the newest successful GitHub Actions run and Artifact](https://github.com/EstelleAlden/DroidPy/actions).
 - **Status:** active development; Beta only, no Stable release published
