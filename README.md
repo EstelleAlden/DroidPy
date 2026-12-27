@@ -79,4 +79,4 @@ The native C++/Rust project tree is intentionally separate from the Python works
 
 ## Legacy project
 
-The original `sumengjin/DroidPy` repository is reference material only. DroidPy 2.0 is the active native rewrite; do not copy its old WebView UI, build scripts, or workflows into this repository without deliberate review.
+The original `EstelleAlden/DroidPy` repository is reference material only. DroidPy 2.0 is the active native rewrite; do not copy its old WebView UI, build scripts, or workflows into this repository without deliberate review.
