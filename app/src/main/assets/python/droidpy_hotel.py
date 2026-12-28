@@ -118,6 +118,18 @@ def _install(package):
     return False
 
 
+def _is_availability_probe():
+    """True when the lookup comes from importlib.util.find_spec() rather than an import."""
+    frame = sys._getframe(2)
+    for _ in range(12):
+        if frame is None:
+            return False
+        if frame.f_code.co_name == "find_spec" and frame.f_globals.get("__name__") == "importlib.util":
+            return True
+        frame = frame.f_back
+    return False
+
+
 class _HotelFinder(importlib.abc.MetaPathFinder):
     """客人找不到東西時，前台呼叫 DroidPy 共用相容性安裝政策。"""
 
@@ -128,6 +140,13 @@ class _HotelFinder(importlib.abc.MetaPathFinder):
         if not _enabled() or "." in fullname or fullname in _tried:
             return None
         if fullname.startswith("_") or fullname in sys.builtin_module_names:
+            return None
+        # 標準庫模組（tkinter、curses、sqlite3、lzma、tomllib…）即使這個 Android 建置沒有，
+        # 也不能拿同名去問 PyPI：那是別人可以註冊的名稱，裝進來的不是標準庫。
+        if fullname in getattr(sys, "stdlib_module_names", ()):
+            return None
+        # importlib.util.find_spec() 只是在探測模組存不存在，不是真的要 import，不能因此安裝。
+        if _is_availability_probe():
             return None
 
         retry_at = _failed_until.get(fullname, 0)

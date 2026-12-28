@@ -136,5 +136,36 @@ class HotelManagedInstallerTests(unittest.TestCase):
         self.assertIn("module_still_missing", droidpy_hotel._failed_until)
 
 
+    def _enabled_environment(self):
+        stack = __import__("contextlib").ExitStack()
+        stack.enter_context(mock.patch.dict(os.environ, {"DROIDPY_HOTEL": "1"}))
+        stack.enter_context(mock.patch.dict(droidpy_hotel.sys.modules))
+        droidpy_hotel.sys.modules.pop("pip", None)
+        droidpy_hotel.sys.modules.pop("_distutils_hack", None)
+        self.addCleanup(stack.close)
+
+    def test_standard_library_modules_are_never_sent_to_pypi(self):
+        self._enabled_environment()
+        finder = droidpy_hotel._HotelFinder()
+        with mock.patch.object(droidpy_hotel, "_install", return_value=True) as install:
+            for name in ("tkinter", "curses", "sqlite3", "lzma", "tomllib", "turtle", "idlelib"):
+                with self.subTest(name=name):
+                    self.assertIsNone(finder.find_spec(name))
+        install.assert_not_called()
+
+    def test_find_spec_probe_does_not_install_but_a_real_import_does(self):
+        import importlib
+        import importlib.util
+        self._enabled_environment()
+        finder = droidpy_hotel._HotelFinder()
+        with mock.patch.object(droidpy_hotel.sys, "meta_path", [finder]):
+            with mock.patch.object(droidpy_hotel, "_install", return_value=False) as install:
+                self.assertIsNone(importlib.util.find_spec("hotel_probe_only_module"))
+                install.assert_not_called()
+                with self.assertRaises(ModuleNotFoundError):
+                    importlib.import_module("hotel_real_import_module")
+                install.assert_called_once_with("hotel_real_import_module")
+
+
 if __name__ == "__main__":
     unittest.main()
