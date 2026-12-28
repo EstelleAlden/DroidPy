@@ -588,10 +588,23 @@ def migrate_path_tree(source_path: str | os.PathLike[str], target_path: str | os
         if kind == "symlink":
             os.symlink(link_target, destination)
         else:
-            shutil.copy2(source_item, destination)
-            if (not destination.is_file() or destination.stat().st_size != source_item.stat().st_size or
-                not filecmp.cmp(source_item, destination, shallow=False)):
-                raise OSError(f"legacy package copy verification failed: {source_item.relative_to(source)}")
+            # 先複製到同目錄的暫存檔、驗證後再原子改名。直接複製到最終路徑時，
+            # 若中途被殺或磁碟已滿，殘缺檔會留在正式環境；重跑時它會被當成
+            # 「內容衝突」，完整的舊檔只被備份，之後舊來源還會被刪除。
+            temporary = destination.with_name(destination.name[:200] + ".droidpy-tmp")
+            try:
+                temporary.unlink(missing_ok=True)  # 清掉先前被殺掉的程序留下的殘檔
+                shutil.copy2(source_item, temporary)
+                if (not temporary.is_file() or temporary.stat().st_size != source_item.stat().st_size or
+                    not filecmp.cmp(source_item, temporary, shallow=False)):
+                    raise OSError(f"legacy package copy verification failed: {source_item.relative_to(source)}")
+                os.replace(temporary, destination)
+            except BaseException:
+                try:
+                    temporary.unlink(missing_ok=True)
+                except OSError:
+                    pass
+                raise
         copied += 1
 
     # 只有所有衝突備份及新檔複製均驗證完成，才移除舊來源。

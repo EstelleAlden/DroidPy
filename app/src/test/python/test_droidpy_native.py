@@ -473,6 +473,56 @@ class LegacyPackageTreeMigrationTests(unittest.TestCase):
             self.assertEqual((target / "same.py").read_text(), "same\n")
             self.assertFalse(source.exists())
 
+    def test_interrupted_copy_never_leaves_a_partial_file_in_the_runtime(self):
+        good = b"GOOD" * 50000
+        real_copy2 = droidpy_native.shutil.copy2
+
+        def interrupted_copy(source_path, destination_path, *args, **kwargs):
+            if str(source_path).endswith("big.so") and not interrupted_copy.done:
+                interrupted_copy.done = True
+                Path(destination_path).write_bytes(good[:1000])  # truncated, then the process dies
+                raise OSError("simulated kill or full disk")
+            return real_copy2(source_path, destination_path, *args, **kwargs)
+
+        interrupted_copy.done = False
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "legacy"
+            target = root / "site"
+            (source / "pkg").mkdir(parents=True)
+            (source / "pkg/big.so").write_bytes(good)
+            (source / "pkg/a.py").write_text("x = 1\\n")
+
+            with mock.patch.object(droidpy_native.shutil, "copy2", side_effect=interrupted_copy):
+                with self.assertRaises(OSError):
+                    droidpy_native.migrate_path_tree(source, target)
+
+            self.assertTrue(source.exists())  # legacy tree is kept until every copy is verified
+            self.assertFalse((target / "pkg/big.so").exists())  # no truncated file in the runtime
+            self.assertEqual(list(target.rglob("*.droidpy-tmp")), [])
+
+            droidpy_native.migrate_path_tree(source, target)  # the retry
+
+            self.assertEqual((target / "pkg/big.so").read_bytes(), good)
+            self.assertEqual((target / "pkg/a.py").read_text(), "x = 1\\n")
+            self.assertFalse(source.exists())
+            self.assertFalse((root / ".droidpy-legacy-conflicts").exists())  # nothing was a conflict
+            self.assertEqual(list(target.rglob("*.droidpy-tmp")), [])
+
+    def test_stale_temporary_file_from_a_killed_run_is_replaced(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "legacy"
+            target = root / "site"
+            source.mkdir()
+            target.mkdir()
+            (source / "mod.py").write_text("VALUE = 1\\n")
+            (target / "mod.py.droidpy-tmp").write_text("half")  # left behind by a SIGKILLed run
+
+            self.assertEqual(droidpy_native.migrate_path_tree(source, target), 1)
+            self.assertEqual((target / "mod.py").read_text(), "VALUE = 1\\n")
+            self.assertFalse((target / "mod.py.droidpy-tmp").exists())
+
     def test_conflicting_legacy_file_is_backed_up_and_other_files_migrate(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
